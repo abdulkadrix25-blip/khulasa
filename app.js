@@ -275,6 +275,7 @@ function newChapter() {
   <div class="card"><h3>١. أدخل الفصل</h3>
     <p><b>الطريقة الأولى:</b> الصق النص أو اكتبه في هذا المربع.</p>
     <textarea id="text" dir="rtl" placeholder="اضغط هنا ثم الصق نص الفصل…"></textarea>
+    <button id="start2" class="primary big">لخّص</button>
     <p><b>الطريقة الثانية:</b> ارفع ملف PDF (ولو مصوَّراً) أو صور الصفحات أو ملف Word.</p>
     <label class="upload">📎 اختر ملفاً أو صوراً<input id="file" type="file" multiple accept=".docx,.pdf,.txt,image/*" hidden></label>
     <div id="pdfBox" hidden><div class="row">من صفحة <input id="pFrom" type="number" min="1"> إلى <input id="pTo" type="number" min="1"><button id="pdfGo" class="primary">استخرج النص</button></div>
@@ -289,7 +290,7 @@ function newChapter() {
   <div class="card"><h3>٣. خطة الأقسام</h3>
     <div class="row"><button id="planLocal">من عناوين النص</button><button id="planAI">استنبطها بالنموذج (مع البيانات)</button></div>
     <div id="plan"></div></div>
-  <button id="start" class="primary">لخّص</button>`;
+  <button id="start" class="primary big">لخّص</button>`;
 
   let paras = [], plan = [];
   const drawPlan = () => {
@@ -329,7 +330,7 @@ function newChapter() {
   };
   $('#start').onclick = async () => {
     if (running) return;
-    if (!plan.length) { if (!refresh()) return; plan = Core.localPlan(paras); drawPlan(); return say('هذه خطة الأقسام. راجعها وعدّلها، ثم اضغط «لخّص».'); }
+    if (!plan.length) { if (!refresh()) return; plan = Core.localPlan(paras); drawPlan(); if (plan.length > 1) { $('#plan').scrollIntoView(); return say('هذه خطة الأقسام. راجعها وعدّلها، ثم اضغط «لخّص».'); } }
     if (!session()) return say('أدخل المفتاح واضغط «اعرض النماذج» أولاً.');
     const sections = Core.sectionsFromPlan(paras, plan);
     if (!sections.length) return say('لا متن للتلخيص.');
@@ -341,6 +342,7 @@ function newChapter() {
 
   const hideText = h => { $('#text').hidden = h; $('#peek').hidden = !h; };
   $('#peek').onclick = () => hideText(false);
+  $('#start2').onclick = () => $('#start').onclick();
   $('#file').onchange = async e => {
     const files = [...e.target.files].sort((a, b) => a.name.localeCompare(b.name, 'ar', { numeric: true }));
     e.target.value = '';
@@ -658,7 +660,7 @@ function showOutline(c) {
     return `<h2 class="ttl">${esc(heading)}</h2>${r.intro ? `<p class="intro">${E(`results.${i}.intro`, r.intro, src)}</p>` : ''}${tree(r.items, `results.${i}.items`, 'bullet', 0, src)}
       ${r.missed?.length ? `<p class="warn">تعذّر استيعاب الفقرات: ${esc(r.missed.join('، '))}.</p>` : ''}`;
   }).join('');
-  $('#main').innerHTML = `<div class="row tools">${c.status === 'done' ? '' : '<button id="resume" class="primary">استأنف</button>'}
+  $('#main').innerHTML = `<div class="row tools"><button id="again" class="primary">+ فصل جديد</button>${c.status === 'done' ? '' : '<button id="resume" class="primary">استأنف</button>'}
       <button id="print">طباعة / PDF</button><button id="edit">${editing ? 'أنهِ التعديل' : 'عدّل'}</button><button id="one">نسخة محفوظة</button>
       <button id="smaller">أ−</button><button id="bigger">أ+</button></div>
     <article class="sheet">${body || '<p class="hint">جارٍ الإعداد…</p>'}</article>
@@ -666,6 +668,7 @@ function showOutline(c) {
   window.scrollTo(0, same ? y : 0);
   if ($('#resume')) $('#resume').onclick = () => run(c);
   $('#print').onclick = () => window.print();
+  $('#again').onclick = () => newChapter();
   $('#edit').onclick = () => { editing = !editing; show(c); };
   $('#one').onclick = () => download(`خلاصة-${(c.title || 'فصل').replace(/[\\/:*?"<>|]/g, ' ')}.json`, JSON.stringify([c]));
   $('#notes').onchange = e => { c.notes = e.target.value; save(c); };
@@ -698,7 +701,12 @@ li{margin:.15em 0}li.d0{margin-top:.6em}li.d0>b{font-size:1.12em}
 .notes{margin-top:2em;color:var(--mut)}
 @media print{@page{size:A4;margin:18mm}header,#keys,#banner,#status,.tools,.notes{display:none!important}
  :root,html[data-theme=dark]{--bg:#fff;--fg:#000;--red:#c00000;--gold:#b08a00}body{max-width:none;padding:0;font-size:13pt}}
+.big{display:block;width:100%;font-size:1.15em;padding:10px;margin:10px 0}
+button.primary{background:var(--fg);border-color:var(--fg);color:var(--bg)}
+.upload{display:block;text-align:center;border:2px dashed var(--fg);border-radius:6px;padding:14px;cursor:pointer}
+nav button{font-weight:bold}
 </style>`);
+window.addEventListener('error', e => { $('#banner').hidden = false; $('#banner').textContent = 'خلل في التطبيق: ' + e.message; });
 
 $('#navLib').onclick = () => library();
 $('#navNew').onclick = () => newChapter();
@@ -707,4 +715,4 @@ $('#loadModels').onclick = loadModels;
 $('#provider').onchange = () => { $('#model').innerHTML = ''; $('#keyState').textContent = ''; if (KEYS[provider()]) loadModels(); };
 $('#stopBtn').onclick = () => aborter?.abort();
 applyLook();
-all().then(l => l.length ? library() : newChapter());
+newChapter();
