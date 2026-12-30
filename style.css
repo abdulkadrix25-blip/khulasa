@@ -1,0 +1,24 @@
+:root{--bg:#faf8f3;--card:#fff;--fg:#1f2328;--mut:#666;--line:#ddd6c8;--acc:#1f6f5c;--memo:#b4540a;--und:#1d5fa8;--exc:#a3264b;--fs:18px;--font:'Noto Naskh Arabic',serif}
+html[data-theme=dark]{--bg:#15171a;--card:#1e2126;--fg:#e8e6e1;--mut:#a5a29b;--line:#383c43;--acc:#5cc2a6;--memo:#f0a45d;--und:#7fb4f0;--exc:#f08aa8}
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:860px;padding:10px 12px 90px;background:var(--bg);color:var(--fg);font-family:var(--font);font-size:var(--fs);line-height:1.9}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+h1{margin:0;color:var(--acc)}h2{font-size:1.25em;border-bottom:2px solid var(--line);margin-top:1.4em}h3{font-size:1.1em;color:var(--acc)}
+button,select,input,textarea{font:inherit;font-size:.9em;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:4px 10px;max-width:100%}
+button{cursor:pointer}button.primary{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+textarea{width:100%;min-height:220px;line-height:1.8}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:10px 0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.hint{color:var(--mut);font-size:.85em;margin:4px 0}
+.banner,.status{background:var(--card);border:1px solid var(--acc);border-radius:10px;padding:8px 12px}
+.status{position:fixed;bottom:8px;inset-inline:8px;max-width:840px;margin:auto}
+dialog{background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:12px;max-width:90vw}
+.tbl{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.9em}td,th{border:1px solid var(--line);padding:4px 8px;vertical-align:top;text-align:start}
+.purpose{border-inline-start:4px solid var(--und);padding-inline-start:10px;margin:10px 0}
+.purpose.memo{border-color:var(--memo)}.purpose.exc{border-color:var(--exc)}
+.tag{font-size:.75em;border:1px solid currentColor;border-radius:20px;padding:0 8px;margin-inline-end:6px;white-space:nowrap}
+.t-memo{color:var(--memo)}.t-und{color:var(--und)}.t-exc{color:var(--exc)}.t-link{color:var(--acc)}
+.src{background:var(--bg);border-radius:8px;padding:6px 10px;font-size:.9em}
+.warn{color:var(--exc);font-size:.85em}
+[contenteditable=true]{outline:1px dashed var(--acc);border-radius:4px}
+.narr{white-space:pre-wrap}

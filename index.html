@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>خلاصة</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri&family=Cairo&family=Noto+Naskh+Arabic&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>خلاصة</h1>
+  <nav>
+    <button id="navLib">المكتبة</button>
+    <button id="navNew">فصل جديد</button>
+    <button id="themeBtn" title="تبديل المظهر">◐</button>
+  </nav>
+</header>
+
+<details id="keys" class="card" open>
+  <summary>النموذج ومفتاح API (لا يُحفظ، تُدخله في كل جلسة)</summary>
+  <div class="row">
+    <label>المزوّد
+      <select id="provider"><option value="gemini">Gemini</option><option value="claude">Claude</option></select>
+    </label>
+    <label>المفتاح <input id="apiKey" type="password" autocomplete="off" dir="ltr"></label>
+    <button id="loadModels">اعرض النماذج</button>
+    <label>النموذج <select id="model" dir="ltr"></select></label>
+  </div>
+  <p id="keyState" class="hint"></p>
+</details>
+
+<div id="banner" class="banner" hidden></div>
+<main id="main"></main>
+
+<div id="status" class="status" hidden><span id="statusText"></span> <button id="stopBtn">أوقف</button></div>
+<dialog id="dlg"><p id="dlgText"></p><div id="dlgBtns" class="row"></div></dialog>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="core.js"></script>
+<script src="llm.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
