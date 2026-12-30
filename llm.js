@@ -43,11 +43,11 @@
   }
 
   /* يعيد {text, truncated} */
-  async function call({ provider, key, model, system, user, signal }) {
+  async function call({ provider, key, model, system, user, images = [], signal }) {
     let text = '', stop = '';
     if (provider === 'claude') {
       const r = await req(ANT + '/messages', { method: 'POST', signal, headers: antHeaders(key),
-        body: JSON.stringify({ model, max_tokens: 32000, stream: true, system, messages: [{ role: 'user', content: user }] }) });
+        body: JSON.stringify({ model, max_tokens: 32000, stream: true, system, messages: [{ role: 'user', content: [...images.map(i => ({ type: 'image', source: { type: 'base64', media_type: i.mime, data: i.data } })), { type: 'text', text: user }] }] }) });
       await sse(r, d => {
         if (d.type === 'content_block_delta' && d.delta.type === 'text_delta') text += d.delta.text;
         if (d.type === 'message_delta') stop = d.delta.stop_reason;
@@ -58,7 +58,7 @@
       return { text, truncated: stop === 'max_tokens' };
     }
     const r = await req(`${GEM}/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse`, { method: 'POST', signal, headers: gemHeaders(key),
-      body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents: [{ role: 'user', parts: [{ text: user }] }],
+      body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents: [{ role: 'user', parts: [...images.map(i => ({ inlineData: { mimeType: i.mime, data: i.data } })), { text: user }] }],
         generationConfig: { responseMimeType: 'application/json' } }) });
     await sse(r, d => {
       const c = d.candidates && d.candidates[0];
